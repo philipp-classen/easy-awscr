@@ -168,7 +168,7 @@ end
 def expect_file(client : EasyAwscr::S3::Client, bucket : String, key : String, testfile : Testfile)
   testfile.open do |io|
     client.get_object(bucket, key) do |resp|
-      IO.same_content?(resp.body_io, io)
+      IO.same_content?(resp.body_io, io).should be_true
     end
   end
 end
@@ -244,7 +244,7 @@ describe EasyAwscr::S3::Client do
           content = Testfile.kilobyte(4)
           content.open do |input|
             client.stream_to_s3(bucket, key) do |io|
-              io << input << 'a'
+              IO.copy(input, io)
             end
           end
           expect_file(client, bucket, key, content)
@@ -259,7 +259,7 @@ describe EasyAwscr::S3::Client do
           content = Testfile.gigabyte(8)
           content.open do |input|
             client.stream_to_s3(bucket, key) do |io|
-              io << input << 'a'
+              IO.copy(input, io)
             end
           end
           expect_file(client, bucket, key, content)
@@ -278,7 +278,7 @@ describe EasyAwscr::S3::Client do
                 content = Testfile.gigabyte(4)
                 content.open do |input|
                   client.stream_to_s3(bucket, key) do |io|
-                    io << input << 'a'
+                    IO.copy(input, io)
                   end
                 end
                 expect_file(client, bucket, key, content)
