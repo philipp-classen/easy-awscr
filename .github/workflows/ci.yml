@@ -82,6 +82,7 @@ jobs:
         run: shards install
 
       - name: Lint with Ameba
+        if: matrix.crystal == 'latest' # skipped: Ameba 1.7.0 reports false problems (Style/VerboseBlock) when the nightly compiler builds it
         run: crystal run lib/ameba/bin/ameba.cr
 
       - name: Run specs
